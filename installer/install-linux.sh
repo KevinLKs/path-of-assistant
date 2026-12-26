@@ -6,7 +6,7 @@
 # backend/data/app_settings.json, backend/data/pob_builds/, or backend/.venv/.
 set -euo pipefail
 
-REPO="ariftahab/path-of-assistant"
+REPO="KevinLKs/path-of-assistant"
 INSTALL_DIR="${POA_INSTALL_DIR:-$HOME/.local/share/PathOfAssistant}"
 ASSET_NAME="PathOfAssistant-linux.tar.gz"
 VERSION=""

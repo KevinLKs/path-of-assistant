@@ -26,7 +26,6 @@ PYTHON_BIN="${BACKEND_DIR}/.venv/bin/python"
 PID_FILE="${DATA_DIR}/server.pid"
 PORT_FILE="${DATA_DIR}/server_port.txt"
 LOG_FILE="${DATA_DIR}/server.log"
-UPDATE_FLAG="${DATA_DIR}/update_pending.txt"
 
 mkdir -p "$DATA_DIR"
 
@@ -95,32 +94,7 @@ print(sys.argv[1])
 ' "$DEFAULT_PORT" "$MAX_PORT"
 }
 
-# Give the server a moment to finish sending the restart response before stopping it.
-if [ "$NO_BROWSER" -eq 1 ]; then
-    sleep 0.8
-fi
-
 RUNNING_PORT="$(find_running_port || true)"
-
-# Handle pending in-app update: restart server and install updated requirements if flagged.
-if [ -f "$UPDATE_FLAG" ]; then
-    if [ -n "$RUNNING_PORT" ]; then
-        "${ROOT_DIR}/stop_app.sh" >/dev/null 2>&1 || true
-        for _ in $(seq 1 25); do
-            is_server_ready "$RUNNING_PORT" || break
-            sleep 0.2
-        done
-        RUNNING_PORT=""
-    fi
-    FLAG_CONTENT="$(tr -d '[:space:]' < "$UPDATE_FLAG" 2>/dev/null || true)"
-    if [ "$FLAG_CONTENT" = "pip" ]; then
-        if "$PYTHON_BIN" -m pip install -r "${BACKEND_DIR}/requirements.txt" >>"$LOG_FILE" 2>&1; then
-            rm -f "$UPDATE_FLAG"
-        fi
-    else
-        rm -f "$UPDATE_FLAG"
-    fi
-fi
 
 if [ -n "$RUNNING_PORT" ]; then
     PORT="$RUNNING_PORT"

@@ -80,7 +80,7 @@ import CliQuotaAlert from "./CliQuotaAlert";
 import ChatToolbar from "./ChatToolbar";
 import ItemPasteModal from "./ItemPasteModal";
 import SettingsModal from "./SettingsModal";
-import { SUPPORT_URL, checkForUpdates, registerAutoUpdateOnClose } from "@/lib/settings";
+import { SUPPORT_URL } from "@/lib/settings";
 import MarkdownRenderer from "./MarkdownRenderer";
 import { DRAG_MIME } from "./MobalyticsPanel";
 import PassiveRespecPanel, { PassivePlanDetails, PassivePlanSummary } from "./PassiveRespecPanel";
@@ -363,24 +363,6 @@ export default function ChatInterface() {
   const [overlayStatus, setOverlayStatus] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsAtUsage, setSettingsAtUsage] = useState(false);
-  const [updateBadge, setUpdateBadge] = useState<"update" | "restart" | null>(null);
-
-  useEffect(() => {
-    return registerAutoUpdateOnClose();
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    checkForUpdates().then((status) => {
-      if (cancelled) return;
-      if (status.state === "update_available") setUpdateBadge("update");
-      else if (status.state === "restart_pending") setUpdateBadge("restart");
-      else setUpdateBadge(null);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [settingsOpen]);
   const [clientLog, setClientLog] = useState<ClientLogState | null>(null);
   const [showLocalChanges, setShowLocalChanges] = useState(false);
   const [loadedBuild, setLoadedBuild] = useState<MobalyticsBuild | null>(null);
@@ -1627,19 +1609,10 @@ export default function ChatInterface() {
               <button
                 onClick={() => setSettingsOpen(true)}
                 className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-[#3a1e20] bg-[#130a0b] px-2.5 py-1.5 text-xs text-[#d1c5be] transition hover:border-[#9a2c2c] hover:text-[#f3e9dc]"
-                title={
-                  updateBadge === "update"
-                    ? t("nav.update_available_tip")
-                    : updateBadge === "restart"
-                    ? t("nav.update_restart_tip")
-                    : t("nav.settings_tip")
-                }
+                title={t("nav.settings_tip")}
                 aria-label={t("nav.settings")}
               >
                 <Settings className="h-3.5 w-3.5" />
-                {updateBadge && (
-                  <span className="h-2 w-2 rounded-full bg-[#e8c682] shadow-[0_0_8px_#e8c682]" />
-                )}
               </button>
 
               <button
@@ -2188,19 +2161,10 @@ export default function ChatInterface() {
                   <button
                     onClick={() => setSettingsOpen(true)}
                     className="relative inline-flex items-center gap-1 rounded border border-[#3a1e20] bg-[#130a0b] px-2 py-1 text-xs text-[#d1c5be] transition hover:border-[#9a2c2c] hover:text-[#f3e9dc]"
-                    title={
-                      updateBadge === "update"
-                        ? t("nav.update_available_tip")
-                        : updateBadge === "restart"
-                        ? t("nav.update_restart_tip")
-                        : t("nav.settings_tip")
-                    }
+                    title={t("nav.settings_tip")}
                     aria-label={t("nav.settings")}
                   >
                     <Settings className="h-3.5 w-3.5" />
-                    {updateBadge && (
-                      <span className="h-2 w-2 rounded-full bg-[#e8c682] shadow-[0_0_8px_#e8c682]" />
-                    )}
                   </button>
                 </>
               )}

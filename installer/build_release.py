@@ -1,6 +1,6 @@
 """Build Windows, Linux & macOS release assets for Path of Assistant:
 
-1. dist/PathOfAssistant-win.zip       (app files + prebuilt frontend/out, used by the in-app updater)
+1. dist/PathOfAssistant-win.zip       (app files + prebuilt frontend/out)
 2. dist/PathOfAssistant-Setup.exe     (one-click Inno Setup installer, when ISCC.exe is available)
 3. dist/PathOfAssistant-linux.tar.gz  (Linux bundle + prebuilt frontend/out with executable .sh scripts)
 4. dist/PathOfAssistant-macos.tar.gz  (macOS bundle + prebuilt frontend/out with executable .sh scripts)
@@ -35,8 +35,36 @@ ZIP_NAME = "PathOfAssistant-win.zip"
 TAR_NAME = "PathOfAssistant-linux.tar.gz"
 MACOS_TAR_NAME = "PathOfAssistant-macos.tar.gz"
 
-sys.path.insert(0, str(ROOT / "backend"))
-from app.updater import is_protected_path  # noqa: E402
+PROTECTED_EXACT = frozenset(
+    {
+        ".env",
+        "backend/.env",
+        "frontend/.env",
+        "frontend/.env.local",
+        "backend/data/sessions.db",
+        "backend/data/item_translations.json",
+        "backend/data/overlay_positions.json",
+        "backend/data/overlay_settings.json",
+        "backend/data/overlay_prefs.json",
+    }
+)
+PROTECTED_PREFIXES = (
+    ".git/",
+    ".venv/",
+    "venv/",
+    "backend/.venv/",
+    "backend/venv/",
+    "frontend/node_modules/",
+    "frontend/.next/",
+    "backend/data/tmp_uploads/",
+    "backend/data/pob_builds/",
+)
+PROTECTED_DATA_PREFIXES = (
+    "sessions.db",
+    "app_settings.json",
+    "trade_price_state.",
+    "trade_data_cache.json",
+)
 
 _VERSION_RE = re.compile(r'^\s*version="([^"]+)"', re.MULTILINE)
 
@@ -64,6 +92,21 @@ EXCLUDED_EXACT = frozenset(
         "assets/screen-overlay-raw.png",
     }
 )
+
+
+def is_protected_path(rel_posix: str) -> bool:
+    """Return True for personal config, local DBs, venvs, and build caches never put in a release."""
+    norm = rel_posix.replace("\\", "/").lstrip("/")
+    lower = norm.lower()
+    if lower in PROTECTED_EXACT:
+        return True
+    if any(lower.startswith(prefix) for prefix in PROTECTED_PREFIXES):
+        return True
+    if lower.startswith("backend/data/"):
+        name = lower[len("backend/data/") :]
+        if name.endswith(".log") or any(name.startswith(p) for p in PROTECTED_DATA_PREFIXES):
+            return True
+    return False
 
 
 def read_app_version() -> str:

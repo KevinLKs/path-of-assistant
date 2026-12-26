@@ -49,6 +49,10 @@
 
 ## Quick Install
 
+> **This is a fork with the in-app updater removed.** It never checks for, downloads or installs new versions of itself.
+> The download links and one-line installs below are the **original** project's and **do contain the updater**.
+> To run this version, clone or download the source here and build it (needs Node.js, see [SETUP.md](SETUP.md)).
+
 | Platform | Recommended | Archive | Headless PoB2 Engine |
 | :--- | :--- | :--- | :--- |
 | **Windows 10/11** | **[⬇ `PathOfAssistant-Setup.exe`](https://github.com/ariftahab/path-of-assistant/releases/latest/download/PathOfAssistant-Setup.exe)** *(1-click)* | [`PathOfAssistant-win.zip`](https://github.com/ariftahab/path-of-assistant/releases/latest/download/PathOfAssistant-win.zip) | Built-in (`lua51.dll`) |
@@ -62,7 +66,7 @@
 1. **Download and double-click [`PathOfAssistant-Setup.exe`](https://github.com/ariftahab/path-of-assistant/releases/latest/download/PathOfAssistant-Setup.exe).**
    *(Unsigned open-source app — if Windows SmartScreen shows **"Windows protected your PC"**, click **More info → Run anyway**.)*
 2. **Sign in with your free Google account** when your browser opens (Setup installs Python and the free Antigravity CLI automatically if missing).
-3. **Done.** Launches automatically, adds a Desktop shortcut, and updates inside the app (**Settings → Update**).
+3. **Done.** Launches automatically and adds a Desktop shortcut.
 
 ### macOS
 
@@ -244,7 +248,6 @@ path-of-assistant/
 │   │   ├── agent.py              # 9-CLI streaming agent + deterministic PoE 2 precomputation
 │   │   ├── main.py               # FastAPI API + static frontend host
 │   │   ├── app_settings.py       # Persistent Settings dialog (CLIs, models, price check, window mode)
-│   │   ├── updater.py            # In-app updater (git pull --ff-only or release archive with rollback)
 │   │   ├── passive_tree.py       # PoE 2 v1.0 Passive Tree BFS & stat engine (5,443 nodes)
 │   │   ├── item_parser.py        # Deterministic Ctrl+C PoE 2 item DPS, rune & resistance parser
 │   │   ├── item_compare.py       # Overlay & workspace item comparison against equipped PoB2 gear

@@ -3,15 +3,11 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
-  CheckCircle2,
-  Download,
   ExternalLink,
   Github,
   Globe,
   Heart,
   Loader2,
-  RefreshCw,
-  RotateCw,
   Settings,
   X,
 } from "lucide-react";
@@ -23,29 +19,16 @@ import {
   GITHUB_REPO_URL,
   SUPPORT_URL,
   UiLanguage,
-  UpdateResult,
-  UpdateStatus,
-  checkForUpdates,
   getAppSettings,
-  restartApp,
-  runAppUpdate,
+  getAppVersion,
   setCliFallback,
   setCliModel,
   setCliProvider,
   setOpenInAppWindow,
   setPriceCheckEnabled,
-  waitForServerRestart,
 } from "@/lib/settings";
 import { UI_LANGUAGES, useI18n } from "@/lib/i18n";
 import { errorText } from "@/lib/translate";
-
-const IDLE_UPDATE: UpdateStatus = {
-  state: "idle",
-  current: null,
-  latest: null,
-  release_url: `${GITHUB_REPO_URL}/releases`,
-  message: null,
-};
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -59,10 +42,7 @@ export default function SettingsModal({ isOpen, onClose, showUsage = false }: Se
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [updateStatus, setUpdateStatus] = useState<UpdateStatus>(IDLE_UPDATE);
-  const [updating, setUpdating] = useState(false);
-  const [restarting, setRestarting] = useState(false);
-  const [updateResult, setUpdateResult] = useState<UpdateResult | null>(null);
+  const [currentVersion, setCurrentVersion] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -75,9 +55,8 @@ export default function SettingsModal({ isOpen, onClose, showUsage = false }: Se
       .catch((err) => {
         if (!cancelled) setError(errorText("err.load_settings", err));
       });
-    setUpdateStatus((prev) => ({ ...prev, state: "checking", message: null }));
-    checkForUpdates().then((status) => {
-      if (!cancelled) setUpdateStatus(status);
+    getAppVersion().then((version) => {
+      if (!cancelled) setCurrentVersion(version);
     });
     return () => {
       cancelled = true;
@@ -90,85 +69,6 @@ export default function SettingsModal({ isOpen, onClose, showUsage = false }: Se
   if (!isOpen) return null;
 
   const price = settings?.trade_price_check;
-  const currentVersion = updateStatus.current;
-
-  const handleRecheck = async () => {
-    if (updateStatus.state === "checking" || updating || restarting) return;
-    setUpdateResult(null);
-    setUpdateStatus((prev) => ({ ...prev, state: "checking", message: null }));
-    setUpdateStatus(await checkForUpdates(true));
-  };
-
-  const handleRestart = async () => {
-    if (restarting || updating) return;
-    setRestarting(true);
-    setUpdateResult({
-      status: "updated",
-      method: updateStatus.mode ?? "zip",
-      previous_version: currentVersion ?? "",
-      version: updateStatus.latest ?? currentVersion ?? "",
-      restart_required: true,
-      can_restart: true,
-      warnings: [],
-      release_url: updateStatus.release_url,
-      message: t("settings.restart_reload"),
-    });
-    try {
-      const { target_version } = await restartApp();
-      const ready = await waitForServerRestart(currentVersion, target_version);
-      if (ready) {
-        window.location.reload();
-        return;
-      }
-      throw new Error(t("settings.restart_timeout"));
-    } catch (err) {
-      setRestarting(false);
-      setUpdateResult({
-        status: "failed",
-        method: updateStatus.mode ?? "zip",
-        previous_version: currentVersion ?? "",
-        version: updateStatus.latest ?? currentVersion ?? "",
-        restart_required: true,
-        can_restart: updateStatus.can_restart,
-        warnings: [],
-        release_url: updateStatus.release_url,
-        message: errorText("err.restart", err),
-      });
-    }
-  };
-
-  const handleUpdate = async () => {
-    if (updating || restarting) return;
-    setUpdating(true);
-    setUpdateResult(null);
-    try {
-      const result = await runAppUpdate();
-      setUpdateResult(result);
-      if (result.status === "updated" || result.status === "up_to_date") {
-        setUpdateStatus((prev) => ({
-          ...prev,
-          state: result.restart_required ? "restart_pending" : "up_to_date",
-          latest: result.version,
-          release_url: result.release_url,
-          can_restart: result.can_restart,
-          message: null,
-        }));
-      }
-    } catch (err) {
-      setUpdateResult({
-        status: "failed",
-        method: updateStatus.mode ?? "zip",
-        previous_version: currentVersion ?? "",
-        version: currentVersion ?? "",
-        restart_required: false,
-        warnings: [],
-        release_url: updateStatus.release_url,
-        message: errorText("err.update", err),
-      });
-    } finally {
-      setUpdating(false);
-    }
-  };
 
   const save = async (change: () => Promise<AppSettings>) => {
     if (saving) return;
@@ -445,84 +345,9 @@ export default function SettingsModal({ isOpen, onClose, showUsage = false }: Se
               <span className="text-[#9c8985]">
                 Path of Assistant{currentVersion ? ` v${currentVersion}` : ""}
               </span>
-              {updateStatus.state === "checking" && (
-                <span className="inline-flex items-center gap-1 text-[#8a7672]">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  {t("settings.checking")}
-                </span>
-              )}
-              {updateStatus.state === "up_to_date" && (
-                <span className="inline-flex items-center gap-1 text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" />
-                  {t("settings.up_to_date")}
-                </span>
-              )}
-              {updateStatus.state === "update_available" && updateStatus.latest && (
-                <a
-                  href={updateStatus.release_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded border border-[#7a5a1e]/70 bg-[#1c1508] px-1.5 py-0.5 text-[11px] font-medium text-[#e9cf94] transition hover:border-[#dfba78]"
-                >
-                  {t("settings.available", { version: updateStatus.latest })}
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
-              )}
-              {updateStatus.state === "restart_pending" && (
-                <span className="text-[#e9cf94]">
-                  {updateStatus.latest ? `v${updateStatus.latest} · ` : ""}
-                  {t("settings.restart_to_finish")}
-                </span>
-              )}
-              {updateStatus.state === "error" && updateStatus.message && (
-                <span className="text-[#8a7672]">{ts(updateStatus.message)}</span>
-              )}
             </div>
 
             <div className="flex shrink-0 items-center gap-3">
-              {updateStatus.state === "update_available" && (
-                <button
-                  type="button"
-                  onClick={handleUpdate}
-                  disabled={updating}
-                  className="inline-flex items-center gap-1 rounded border border-[#dfba78]/80 bg-[#6e4a1f] px-2 py-1 text-[11px] font-semibold text-[#f3e9dc] transition hover:bg-[#845a25] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {updating ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Download className="h-3 w-3" />
-                  )}
-                  {updating ? t("settings.updating") : t("settings.update")}
-                </button>
-              )}
-              {updateStatus.state === "restart_pending" && updateStatus.can_restart && (
-                <button
-                  type="button"
-                  onClick={handleRestart}
-                  disabled={restarting || updating}
-                  className="inline-flex items-center gap-1 rounded border border-[#dfba78]/80 bg-[#6e4a1f] px-2 py-1 text-[11px] font-semibold text-[#f3e9dc] transition hover:bg-[#845a25] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {restarting ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <RotateCw className="h-3 w-3" />
-                  )}
-                  {restarting ? t("settings.restarting") : t("settings.restart")}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={handleRecheck}
-                disabled={updateStatus.state === "checking" || updating || restarting}
-                title={t("settings.check_updates")}
-                aria-label={t("settings.check_updates")}
-                className="inline-flex items-center gap-1 text-xs text-[#9c8985] transition hover:text-[#dfba78] disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`h-3 w-3 ${updateStatus.state === "checking" ? "animate-spin" : ""}`}
-                />
-                {t("settings.check")}
-              </button>
               <a
                 href={SUPPORT_URL}
                 target="_blank"
@@ -544,34 +369,6 @@ export default function SettingsModal({ isOpen, onClose, showUsage = false }: Se
               </a>
             </div>
           </div>
-
-          {updateResult && (
-            <div
-              className={`rounded border px-3 py-2 text-[11px] leading-relaxed ${
-                updateResult.status === "updated" || updateResult.status === "up_to_date"
-                  ? "border-emerald-800/60 bg-emerald-950/30 text-emerald-200"
-                  : "border-[#8f2929]/60 bg-[#240d0f] text-[#f2a7a7]"
-              }`}
-            >
-              <div>{ts(updateResult.message)}</div>
-              {updateResult.warnings.map((w) => (
-                <div key={w} className="mt-1 text-[#e9cf94]">
-                  {ts(w)}
-                </div>
-              ))}
-              {(updateResult.status === "failed" || updateResult.warnings.length > 0) && (
-                <a
-                  href={updateResult.release_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-medium text-[#dfba78] underline underline-offset-2 hover:text-[#f3dca4]"
-                >
-                  {t("settings.release_page")}
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>
