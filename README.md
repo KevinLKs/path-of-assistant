@@ -49,7 +49,7 @@
 
 ## Quick Install
 
-> **This is a fork with the in-app updater removed.** It never checks for, downloads or installs new versions of itself.
+> **This is a fork without automatic updates.** It only looks for a new version when you click **Update**, and only installs releases published on [this fork](https://github.com/KevinLKs/path-of-assistant/releases).
 > The download links and one-line installs below are the **original** project's and **do contain the updater**.
 > To run this version, clone or download the source here and build it (needs Node.js, see [SETUP.md](SETUP.md)).
 

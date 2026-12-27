@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from app import client_log, pob_parser
+from app import client_log, pob_parser, updater
 from app.item_compare import character_unavailable
 from app.pob_engine import PobEngine, find_pob2_install, has_luajit_runtime
 from app.pob_engine import worker as pob_worker
@@ -464,6 +464,23 @@ def test_linux_shell_scripts_use_lf_and_exist():
         raw = path.read_bytes()
         assert raw.startswith(b"#!/usr/bin/env bash\n"), f"{rel} must start with bash shebang and LF"
         assert b"\r\n" not in raw, f"{rel} contains CRLF line endings"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX chmod verification")
+def test_updater_marks_shell_scripts_executable_on_posix(tmp_path: Path):
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("PathOfAssistant/backend/app/main.py", b'version="1.9.0"\n')
+        zf.writestr("PathOfAssistant/frontend/package.json", b"{}")
+        zf.writestr("PathOfAssistant/frontend/out/index.html", b"ui")
+        zf.writestr("PathOfAssistant/launch_app.sh", b"#!/usr/bin/env bash\necho ok\n")
+
+    updater._extract_and_apply_zip(buf.getvalue(), tmp_path)
+    mode = (tmp_path / "launch_app.sh").stat().st_mode
+    assert mode & stat.S_IXUSR
 
 
 @pytest.mark.skipif(

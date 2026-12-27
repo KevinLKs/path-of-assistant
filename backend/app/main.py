@@ -88,6 +88,7 @@ from app.squire import (
 )
 from app.tools.trade import build_trade_search_link
 from app.tools.trade_price import price_check, price_check_enabled
+from app.updater import apply_update, check_update_status, clear_restart_flag, trigger_restart
 from app.weighted_trade import slot_trade_link
 
 logging.basicConfig(level=logging.INFO)
@@ -108,6 +109,7 @@ async def _client_log_poll_loop() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     apply_saved_cli_choices()
+    clear_restart_flag()
     overlay_hub.poll_client_log()
     poll_task = asyncio.create_task(_client_log_poll_loop())
     try:
@@ -124,7 +126,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="PoE 2 Live Build & Wiki Assistant API",
-    version="1.10.3",
+    version="1.10.4",
     lifespan=lifespan,
 )
 
@@ -2314,6 +2316,30 @@ async def overlay_events_endpoint():
             "X-Accel-Buffering": "no",
         },
     )
+
+
+# Manual updates from this fork's releases. The UI calls these only when the user clicks Update.
+@app.get("/api/update/status")
+async def update_status_endpoint():
+    return await check_update_status(app.version)
+
+
+@app.post("/api/update", dependencies=[Depends(_same_site_request)])
+async def apply_update_endpoint():
+    result = await apply_update(app.version)
+    if result["status"] == "busy":
+        raise HTTPException(status_code=409, detail=result["message"])
+    return result
+
+
+@app.post("/api/update/restart", dependencies=[Depends(_same_site_request)])
+async def restart_after_update_endpoint():
+    result = trigger_restart()
+    status = result["status"]
+    if status != "restarting":
+        code = 409 if status in ("busy", "not_pending") else (400 if status == "unsupported" else 500)
+        raise HTTPException(status_code=code, detail=result["message"])
+    return {"restarting": True, "target_version": result["target_version"]}
 
 
 # Serve static exported Next.js frontend when running as a single-server desktop app

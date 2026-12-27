@@ -98,8 +98,7 @@ export async function getCliQuota(cli: string): Promise<CliQuota> {
   return res.json();
 }
 
-export const GITHUB_REPO_URL = "https://github.com/ariftahab/path-of-assistant";
-export const SUPPORT_URL = "https://buymeacoffee.com/ariftahab";
+export const GITHUB_REPO_URL = "https://github.com/KevinLKs/path-of-assistant";
 
 /** The version of the running server; null when it cannot be read */
 export async function getAppVersion(): Promise<string | null> {
@@ -110,6 +109,57 @@ export async function getAppVersion(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+export interface UpdateStatus {
+  state: "up_to_date" | "update_available" | "restart_pending" | "error";
+  current: string;
+  latest: string | null;
+  message: string | null;
+}
+
+export interface UpdateResult {
+  status: "updated" | "up_to_date" | "failed";
+  version: string;
+  message: string;
+  warnings: string[];
+}
+
+/** Looks for a newer release of this fork. Call only from a user click. */
+export async function checkForUpdates(): Promise<UpdateStatus> {
+  const res = await fetch(`${API_BASE}/api/update/status`, { cache: "no-store" });
+  if (!res.ok) throw new Error(await readError(res, "Could not check for updates."));
+  return res.json();
+}
+
+export async function runAppUpdate(): Promise<UpdateResult> {
+  const res = await fetch(`${API_BASE}/api/update`, { method: "POST" });
+  if (!res.ok) throw new Error(await readError(res, translate("err.update")));
+  return res.json();
+}
+
+export async function restartApp(): Promise<{ restarting: boolean; target_version: string | null }> {
+  const res = await fetch(`${API_BASE}/api/update/restart`, { method: "POST" });
+  if (!res.ok) throw new Error(await readError(res, translate("err.restart")));
+  return res.json();
+}
+
+/** Waits until the restarted server answers; false when it does not come back in time */
+export async function waitForServerRestart(
+  previousVersion: string | null,
+  targetVersion: string | null,
+  timeoutMs = 180_000,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  let sawDown = false;
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  while (Date.now() < deadline) {
+    const version = await getAppVersion();
+    if (version === null) sawDown = true;
+    else if (sawDown || (targetVersion !== null && version === targetVersion && version !== previousVersion)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 750));
+  }
+  return false;
 }
 
 async function saveSettings(patch: Record<string, unknown>): Promise<AppSettings> {

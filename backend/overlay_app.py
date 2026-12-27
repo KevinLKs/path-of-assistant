@@ -878,10 +878,6 @@ class OverlayController:
         webbrowser.open(self.base_url)
         return {"ok": True}
 
-    def open_support_url(self) -> dict[str, Any]:
-        webbrowser.open("https://buymeacoffee.com/ariftahab")
-        return {"ok": True}
-
     def close_overlay(self) -> dict[str, Any]:
         self._remember_user_position()
         self._stop_event.set()
@@ -1124,9 +1120,6 @@ class OverlayBridge:
 
     def open_full_workspace(self) -> dict[str, Any]:
         return self._c.open_full_workspace()
-
-    def open_support_url(self) -> dict[str, Any]:
-        return self._c.open_support_url()
 
     def get_hotkey(self) -> dict[str, Any]:
         return self._c.get_hotkey()

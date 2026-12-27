@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   GripVertical,
-  Heart,
   Loader2,
   Lock,
   MapPin,
@@ -46,7 +45,7 @@ import {
   updateOverlayConfig,
 } from "@/lib/api";
 import { DrawerHotkey, hotkeyFromEvent } from "@/lib/hotkey";
-import { SUPPORT_URL } from "@/lib/settings";
+import UpdateButton from "./UpdateButton";
 import ComparisonCard from "./ComparisonCard";
 import { useI18n, useLocalizedGameTexts } from "@/lib/i18n";
 import { errorText, serverText, translate } from "@/lib/translate";
@@ -71,7 +70,6 @@ interface PyWebViewBridge {
   set_auto_compare?: (enabled: boolean) => Promise<unknown>;
   set_auto_hide?: (enabled: boolean) => Promise<unknown>;
   compare_clipboard_now?: () => Promise<{ ok: boolean; reason?: string }>;
-  open_support_url?: () => Promise<unknown>;
   get_hotkey?: () => Promise<HotkeyResult>;
   set_hotkey?: (vk: number, mods: number, label: string) => Promise<HotkeyResult>;
   reset_hotkey?: () => Promise<HotkeyResult>;
@@ -1681,22 +1679,7 @@ export default function OverlayHUD() {
         <span className="truncate font-mono text-[10px] text-[#8a7671]">
           {drawerKey} {t("overlay.drawer")} · Ctrl+C {t("overlay.tab_compare")} · Esc {t("overlay.mini_hud")}
         </span>
-        <button
-          type="button"
-          onClick={() => {
-            const bridge = getBridge();
-            if (bridge?.open_support_url) {
-              void bridge.open_support_url();
-            } else {
-              window.open(SUPPORT_URL, "_blank", "noopener,noreferrer");
-            }
-          }}
-          title={t("common.support_app")}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#b58a42]/80 bg-gradient-to-b from-[#24170c] to-[#150d07] px-3 py-1 text-xs font-semibold text-[#f2d291] shadow-[0_0_12px_rgba(223,186,120,0.12)] transition hover:border-[#ebd094] hover:text-[#fff0c9]"
-        >
-          <Heart className="h-3.5 w-3.5 shrink-0 text-[#dfba78]" />
-          <span>{t("common.support")}</span>
-        </button>
+        <UpdateButton />
       </div>
     </div>
   );

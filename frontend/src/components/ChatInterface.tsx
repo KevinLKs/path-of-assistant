@@ -17,7 +17,6 @@ import {
   ClipboardPaste,
   ExternalLink,
   FolderKanban,
-  Heart,
   ImagePlus,
   Layers,
   Link2,
@@ -80,7 +79,7 @@ import CliQuotaAlert from "./CliQuotaAlert";
 import ChatToolbar from "./ChatToolbar";
 import ItemPasteModal from "./ItemPasteModal";
 import SettingsModal from "./SettingsModal";
-import { SUPPORT_URL } from "@/lib/settings";
+import UpdateButton from "./UpdateButton";
 import MarkdownRenderer from "./MarkdownRenderer";
 import { DRAG_MIME } from "./MobalyticsPanel";
 import PassiveRespecPanel, { PassivePlanDetails, PassivePlanSummary } from "./PassiveRespecPanel";
@@ -1730,16 +1729,7 @@ export default function ChatInterface() {
                 />
                 {passivePlan && <PassivePlanDetails plan={passivePlan} />}
                 <div className="flex justify-center pb-2 pt-1">
-                  <a
-                    href={SUPPORT_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-[#b58a42]/80 bg-gradient-to-b from-[#24170c] to-[#150d07] px-4 py-1.5 text-xs font-semibold text-[#f2d291] shadow-[0_0_18px_rgba(223,186,120,0.14)] transition hover:border-[#ebd094] hover:from-[#2f1e0f] hover:to-[#1d120a] hover:text-[#fff0c9] hover:shadow-[0_0_24px_rgba(223,186,120,0.26)]"
-                    title={t("common.support_app")}
-                  >
-                    <Heart className="h-3.5 w-3.5 shrink-0 text-[#dfba78]" />
-                    <span>{t("common.support_app")}</span>
-                  </a>
+                  <UpdateButton className="px-4 py-1.5" />
                 </div>
               </div>
             ) : !loadedBuild || !activeVariant ? (
@@ -2009,16 +1999,7 @@ export default function ChatInterface() {
                 )}
 
                 <div className="mt-1.5 flex justify-center pb-1">
-                  <a
-                    href={SUPPORT_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-[#b58a42]/80 bg-gradient-to-b from-[#24170c] to-[#150d07] px-4 py-1.5 text-xs font-semibold text-[#f2d291] shadow-[0_0_18px_rgba(223,186,120,0.14)] transition hover:border-[#ebd094] hover:from-[#2f1e0f] hover:to-[#1d120a] hover:text-[#fff0c9] hover:shadow-[0_0_24px_rgba(223,186,120,0.26)]"
-                    title={t("common.support_app")}
-                  >
-                    <Heart className="h-3.5 w-3.5 shrink-0 text-[#dfba78]" />
-                    <span>{t("common.support_app")}</span>
-                  </a>
+                  <UpdateButton className="px-4 py-1.5" />
                 </div>
               </div>
             )}
@@ -2148,16 +2129,7 @@ export default function ChatInterface() {
                       {t("nav.memory")}{memSummary ? `: ${memSummary}` : ""}
                     </span>
                   </button>
-                  <a
-                    href={SUPPORT_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#b58a42]/80 bg-gradient-to-b from-[#24170c] to-[#150d07] px-3 py-1 text-xs font-semibold text-[#f2d291] transition hover:border-[#ebd094] hover:text-[#fff0c9]"
-                    title={t("common.support_app")}
-                  >
-                    <Heart className="h-3.5 w-3.5 shrink-0 text-[#dfba78]" />
-                    <span>{t("common.support")}</span>
-                  </a>
+                  <UpdateButton />
                   <button
                     onClick={() => setSettingsOpen(true)}
                     className="relative inline-flex items-center gap-1 rounded border border-[#3a1e20] bg-[#130a0b] px-2 py-1 text-xs text-[#d1c5be] transition hover:border-[#9a2c2c] hover:text-[#f3e9dc]"

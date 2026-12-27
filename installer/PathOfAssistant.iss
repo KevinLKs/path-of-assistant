@@ -3,7 +3,7 @@
 ; Invoked by installer/build_release.py with /DMyAppVersion=... /DSourceDir=...
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.10.3"
+  #define MyAppVersion "1.10.4"
 #endif
 
 #ifndef SourceDir
@@ -22,7 +22,7 @@ AppVerName=Path of Assistant {#MyAppVersion}
 AppPublisher=Arif Taha
 AppPublisherURL=https://pathofassistant.ariftahab.dev/
 AppSupportURL=https://github.com/ariftahab/path-of-assistant/issues
-AppUpdatesURL=https://github.com/ariftahab/path-of-assistant/releases
+AppUpdatesURL=https://github.com/KevinLKs/path-of-assistant/releases
 DefaultDirName={localappdata}\PathOfAssistant
 DefaultGroupName=Path of Assistant
 PrivilegesRequired=lowest
